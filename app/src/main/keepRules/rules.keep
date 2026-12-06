@@ -1,0 +1,4 @@
+-keepclassmembers class com.example.historyquest.QuestActivity$Bridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault,SourceFile,LineNumberTable

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Тарихи Саяхаты</title>
+<style>
+:root {
+  --bg: #0f0c1b;
+  --card: #1b1530;
+  --card-border: #2e254f;
+  --ac: #a855f7;
+  --ac2: #ec4899;
+  --ac-glow: rgba(168, 85, 247, 0.45);
+  --tx: #f3f4f6;
+  --tx-muted: #9ca3af;
+  --ok: #10b981;
+  --bad: #f43f5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--tx-muted);
+}
+.bar-track {
+  height: 10px;
+  background: #1b1530;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  box-shadow: 0 0 12px var(--ac-glow);
+  transition: width 0.4s ease;
+  border-radius: 999px;
+}
+#stage {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  margin-top: 16px;
+  box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.5);
+}
+#stage.enter {
+  animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ac);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+p.desc {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e5e7eb;
+  margin: 0 0 20px;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 10px 0;
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tx);
+  background: #130f24;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.opt:active {
+  transform: scale(0.98);
+}
+.opt .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #2e254f;
+  color: #c084fc;
+  font-size: 13px;
+  font-weight: bold;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.opt.ok {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: var(--ok);
+  color: #6ee7b7;
+}
+.opt.ok .badge {
+  background: var(--ok);
+  color: #064e3b;
+}
+.opt.bad {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: var(--bad);
+  color: #fca5a5;
+}
+.opt.bad .badge {
+  background: var(--bad);
+  color: #fff;
+}
+.opt.hide { display: none; }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 14px 0 6px;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--ac-glow);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-secondary {
+  background: #2e254f;
+  color: var(--tx);
+  box-shadow: none;
+}
+.msg {
+  min-height: 28px;
+  margin: 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 12px auto;
+  background: #0b0816;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  touch-action: none;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.6);
+}
+.small {
+  font-size: 12px;
+  color: var(--tx-muted);
+  text-align: center;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header-bar">
+    <span>Прогресс</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="prog"></div></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+// Android ішінде window.Android бар; браузерде тексеру үшін қарапайым имитация
+const bridge = window.Android || {
+  getStagesToPlay: () => '[1,2,3,4,5]',
+  saveStage: () => {},
+  takePhoto: () => setTimeout(() => onPhoto(true), 300),
+  finishQuest: () => alert('Саяхат аяқталды')
+};
+
+const STAGES = {
+  1: {type: 'quiz', q: 'Android-тың алғашқы коммерциялық құрылғысы (HTC Dream) қай жылы шықты?', o: ['2005', '2008', '2011', '2014'], a: 1},
+  2: {type: 'quiz', q: '2005 жылы Android Inc. компаниясын қай корпорация сатып алды?', o: ['Apple', 'Microsoft', 'Google', 'Intel'], a: 2},
+  3: {type: 'game'},
+  4: {type: 'quiz', q: 'Intel XDK қандай қолданбаларды жасауға арналған?', o: ['Тек нативті Java', 'HTML5 гибридті қолданбалар', 'Тек 3D ойындар', 'Жүйелік драйверлер'], a: 1},
+  5: {type: 'photo'}
+};
+
+let queue = [], idx = 0, answered = false, gameRun = false, startX = null, finishing = false, photoBusy = false;
+const $ = id => document.getElementById(id);
+
+function init() {
+  try { queue = JSON.parse(bridge.getStagesToPlay()); } catch (e) { queue = [1, 2, 3, 4, 5]; }
+  idx = 0;
+  render();
+}
+
+function render() {
+  gameRun = false;
+  answered = false;
+  if (idx >= queue.length) {
+    if (finishing) return;
+    finishing = true;
+    $('prog').style.width = '100%';
+    $('prog-pct').textContent = '100%';
+    bridge.finishQuest();
+    return;
+  }
+  const pct = Math.round(idx / queue.length * 100);
+  $('prog').style.width = pct + '%';
+  $('prog-pct').textContent = pct + '%';
+
+  const id = queue[idx], s = STAGES[id], st = $('stage');
+  st.classList.remove('enter'); void st.offsetWidth; st.classList.add('enter'); // анимация
+  const head = '<h2><span>🌌</span> Кезең ' + (idx + 1) + ' / ' + queue.length + '</h2>';
+  if (s.type === 'quiz') renderQuiz(id, s, head);
+  else if (s.type === 'game') renderGame(id, head);
+  else renderPhoto(id, head);
+}
+
+function next() { idx++; render(); }
+
+/* ---------- Сұрақ кезеңі ---------- */
+function renderQuiz(id, s, head) {
+  const letters = ['1', '2', '3', '4'];
+  $('stage').innerHTML = head + '<p class="desc">' + s.q + '</p>' +
+    s.o.map((t, i) => '<button class="opt" data-i="' + i + '"><span class="badge">' + letters[i] + '</span><span>' + t + '</span></button>').join('') +
+    '<div class="msg" id="msg"></div>' +
+    '<button class="btn btn-secondary" id="hint">💡 Кеңес алу (сілкіңіз)</button>' +
+    '<button class="btn" id="next" style="display:none">Алға ›</button>' +
+    '<div class="small">👆 Солға сырғыту арқылы да өтуге болады</div>';
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (answered) return;
+    answered = true;
+    const i = +b.dataset.i, ok = i === s.a;
+    b.classList.add(ok ? 'ok' : 'bad');
+    if (!ok) document.querySelector('.opt[data-i="' + s.a + '"]').classList.add('ok');
+    $('msg').innerHTML = ok ? '<span style="color:#10b981">✨ Өте дұрыс!</span>' : '<span style="color:#f43f5e">❌ Қателестіңіз.</span>';
+    bridge.saveStage(id, ok);
+    $('hint').style.display = 'none';
+    $('next').style.display = 'flex';
+  });
+  $('hint').onclick = () => onShake();
+  $('next').onclick = next;
+}
+
+// Акселерометр сілкінгенде Android шақырады
+function onShake() {
+  if (answered) return;
+  const s = STAGES[queue[idx]];
+  if (!s || s.type !== 'quiz') return;
+  const wrong = [...document.querySelectorAll('.opt:not(.hide)')].filter(b => +b.dataset.i !== s.a);
+  if (wrong.length > 1) wrong[Math.floor(Math.random() * wrong.length)].classList.add('hide');
+}
+
+/* ---------- Ойын кезеңі: Android Treats Catching 🍩🍬 ---------- */
+function renderGame(id, head) {
+  $('stage').innerHTML = head +
+    '<p class="desc">Android 1.5 — <b>Donut 🍩</b> мен <b>Jelly Bean 🍬</b> шикізаттарын ұстаңыз (3 рет)! ' +
+    'Қате <b>Bug 🐛</b> қателіктерінен сақтаныңыз. Себетті жылжытыңыз.</p>' +
+    '<canvas id="cv" width="320" height="360"></canvas>' +
+    '<div class="msg" id="msg"></div>' +
+    '<button class="btn" id="next" style="display:none">Жалғастыру ›</button>';
+  const cv = $('cv'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const p = {x: 125, y: H - 34, w: 72, h: 20};
+  const goods = ['🍩 Donut', '🍬 Bean', '🍦 Cone'];
+  const bads = ['🐛 Bug', '💥 Error', '⚠️ Crash'];
+  let items = [], score = 0, lives = 3, spawn = 0, last = performance.now();
+
+  const move = e => {
+    const r = cv.getBoundingClientRect();
+    p.x = Math.max(0, Math.min(W - p.w, (e.clientX - r.left) * (W / r.width) - p.w / 2));
+  };
+  cv.onpointerdown = move;
+  cv.onpointermove = move;
+
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  function end(ok) {
+    gameRun = false; answered = true;
+    $('msg').innerHTML = ok ? '<span style="color:#10b981">🎉 Тамаша! Кезең өтілді.</span>' : '<span style="color:#f43f5e">💥 Өмір аяқталды.</span>';
+    bridge.saveStage(id, ok);
+    $('next').style.display = 'flex';
+    $('next').onclick = next;
+  }
+
+  function loop(t) {
+    if (!gameRun) return;
+    const dt = Math.min((t - last) / 1000, 0.05);
+    last = t;
+    spawn -= dt;
+    if (spawn <= 0) {
+      spawn = 0.75;
+      const good = Math.random() < 0.5;
+      items.push({x: Math.random() * (W - 80), y: -24, w: 80, h: 24, vy: 85 + Math.random() * 65,
+                  good: good, label: good ? goods[Math.floor(Math.random() * goods.length)] : bads[Math.floor(Math.random() * bads.length)]});
+    }
+    items.forEach(it => { it.y += it.vy * dt; });
+    items = items.filter(it => {
+      if (hit(it, p)) { if (it.good) score++; else lives--; return false; }
+      return it.y < H;
+    });
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw player paddle (Neon Purple Glow)
+    ctx.fillStyle = '#a855f7';
+    ctx.shadowColor = '#ec4899';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(p.x, p.y, p.w, p.h, 10) : ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Draw items
+    ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    items.forEach(it => {
+      ctx.fillStyle = it.good ? '#ec4899' : '#374151';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(it.x, it.y, it.w, it.h, 6) : ctx.fillRect(it.x, it.y, it.w, it.h);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(it.label, it.x + it.w / 2, it.y + 16);
+    });
+
+    // Draw HUD
+    ctx.fillStyle = '#f3f4f6'; ctx.textAlign = 'left'; ctx.font = '13px sans-serif';
+    ctx.fillText('⭐ Ұпай: ' + score + '/3   ⚡ Өмір: ' + lives, 12, 22);
+
+    if (score >= 3) end(true);
+    else if (lives <= 0) end(false);
+    else requestAnimationFrame(loop);
+  }
+  gameRun = true;
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Камера кезеңі ---------- */
+function renderPhoto(id, head) {
+  $('stage').innerHTML = head +
+    '<p class="desc">Соңғы кезең: кез келген затты суретке түсіріңіз.</p>' +
+    '<div style="text-align:center;padding:20px 0;"><span style="font-size:54px;">🛰️</span></div>' +
+    '<button class="btn" id="cam">📸 Камераны ашу</button>' +
+    '<div class="msg" id="msg"></div>' +
+    '<button class="btn" id="done" style="display:none">Саяхатты аяқтау 🏁</button>' +
+    '<button class="btn btn-secondary" id="skip" style="display:none">Суретсіз жалғастыру</button>';
+  $('cam').onclick = () => { if (photoBusy) return; photoBusy = true; bridge.takePhoto(); };
+  $('done').onclick = next;
+  $('skip').onclick = () => { if (answered) return; answered = true; bridge.saveStage(id, false); next(); };
+}
+
+// Android камера нәтижесін осы функцияға қайтарады
+function onPhoto(ok) {
+  photoBusy = false;
+  const id = queue[idx];
+  if ((STAGES[id] || {}).type !== 'photo' || answered) return;
+  if (ok) {
+    answered = true;
+    bridge.saveStage(id, true);
+    $('msg').innerHTML = '<span style="color:#10b981">✨ Сурет сәтті жүктелді!</span>';
+    $('cam').style.display = 'none';
+    $('done').style.display = 'flex';
+  } else {
+    $('msg').innerHTML = '<span style="color:#f59e0b">⚠️ Камера қосылмады.</span>';
+    $('skip').style.display = 'flex';
+  }
+}
+
+/* ---------- Қимыл: солға сырғыту = келесі кезең ---------- */
+document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive: true});
+document.addEventListener('touchend', e => {
+  if (startX === null || !answered) return;
+  const dx = e.changedTouches[0].clientX - startX;
+  startX = null;
+  if (dx < -60 && STAGES[queue[idx]].type !== 'photo') next();
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Data Safety draft — baseline only
+No developer-server collection or sharing identified in the inspected baseline. Local data: quiz progress, scores, timestamps, optional photo. System backup is enabled; review actual backup behavior. No account required. Notification permission requested at completion. Camera is delegated to system camera. Verify merged manifest, SDK behavior and actual traffic before submitting. Telemetry changes require a new declaration. Not a submitted form.
