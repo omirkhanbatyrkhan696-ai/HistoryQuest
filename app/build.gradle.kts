@@ -19,7 +19,7 @@ android {
     defaultConfig {
         applicationId = "com.example.historyquest"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
         versionCode = providers.gradleProperty("releaseCode").orElse("10000").get().toInt()
         versionName = providers.gradleProperty("releaseName").orElse("1.0.0").get()
 
