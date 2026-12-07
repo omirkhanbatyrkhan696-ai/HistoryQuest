@@ -43,7 +43,7 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, "quest.db", null, 1
         db.beginTransaction()
         try {
             db.delete("stage_result", null, null)
-            db.execSQL(
+                       db.execSQL(
                 "INSERT INTO action_log(text, ts) VALUES (?, ?)",
                 arrayOf<Any?>("Жаңа квест басталды", System.currentTimeMillis())
             )
